@@ -1,0 +1,20 @@
+本驱动可创建fbdev设备，用户通过应用程序把数据送到我们的fbdev设备进行投屏显示；
+如果您在前面加载了usbdisp_drm.ko、usbdisp_usb.ko模块，请先将它们卸载，否则可能会有冲突。
+
+1、编译和加载：
+    在驱动代码目录下执行make生成驱动模块(*.ko)，加载参考指令：
+    sudo insmod ./fbdev/usbdisp_fb.ko
+
+2、查看驱动是否加载：
+    示例：lsmod | grep usbdisp_fb
+
+3、fbdev_demo目录下的fb_demo.c文件演示了如何使用该模块进行投屏，可供参考。
+
+4、fbdev接口支持情况：
+    a. 不支持read、write接口；
+    b. 支持的ioctl如下：FBIOGET_VSCREENINFO、FBIOPUT_VSCREENINFO、FBIOGET_FSCREENINFO、FBIOPAN_DISPLAY
+    c. 不检测hdmi的连接情况，无热插拔支持
+    d. 只支持double buffer。在FBIOPUT_VSCREENINFO时，yres_virtual必须是yres的两倍
+    e. 修改完显存需要使用FBIOPAN_DISPLAY刷新显示，否则一直显示最后一帧
+    f. 分辨率支持：最小：640x480，最大1920x1080
+    g. 增加获取HDMI接口连接状态的接口，命令定义在msfb.h里边
